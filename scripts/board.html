@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your Unload</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<!-- The page can fetch its typeface and nothing else. What's written here stays in this file. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline' https://fonts.googleapis.com;font-src https://fonts.gstatic.com;form-action 'none';base-uri 'none'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0f1e3d;--soft:#4c5b76;--line:#dbe3ee;--wash:#f7faff;--mist:#eef6ff;--sky:#bfdfff;--mark:#ffe14d;--ease:cubic-bezier(.22,1,.36,1);--head:"Bricolage Grotesque","Instrument Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;padding-bottom:132px;background:#fff;color:var(--ink);font:400 1rem/1.5 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ol,ul{margin:0;padding:0;font-weight:400;list-style:none}
+::selection{background:var(--ink);color:#fff}
+header,.sky,#say{width:min(100% - 32px,1080px);margin-inline:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:62px;margin-top:12px;padding:8px 18px 8px 16px;border:1px solid var(--line);border-radius:18px}
+/* The day's title sits on the sky, and everything else on one white card, as on the website. */
+.sky{margin-top:12px;padding:clamp(22px,2.8vw,32px) clamp(12px,2.2vw,24px) clamp(12px,2.2vw,24px);border-radius:28px;background:var(--sky)}.title{padding:0 clamp(6px,.6vw,8px) 20px}
+.brand{display:inline-flex;align-items:center;gap:10px;font:600 1.1875rem/1 var(--head);letter-spacing:-.02em}.brand svg{width:30px;height:30px}
+.brand g rect{transform-origin:50% 50%;transform-box:fill-box}
+#on,.soft{color:var(--soft)}#on,small,.note{font-size:.875rem}
+/* One sheet, ruled into parts. Every part has the same inset, and its title sits on the same line as its neighbour's. */
+main{--pad:clamp(20px,2.6vw,32px);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border-radius:18px;overflow:hidden}
+main>*{background:#fff;padding:var(--pad)}
+#today{grid-column:span 4}#going{grid-column:span 2}#poke{grid-column:1/-1}
+/* Its memory stays shut until asked for. */
+#memory{grid-column:1/-1;padding:0}summary{font-family:var(--head);display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:60px;padding:0 var(--pad);cursor:pointer;list-style:none;font-weight:600;font-size:1.1875rem;letter-spacing:-.02em}summary::-webkit-details-marker{display:none}summary:hover{background:var(--wash)}summary:focus-visible{outline-offset:-4px;border-radius:14px}
+summary svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--ease)}[open]>summary svg{transform:rotate(180deg)}
+#cells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px calc(var(--pad)*2);padding:8px var(--pad) var(--pad)}
+@supports(interpolate-size:allow-keywords){#memory{interpolate-size:allow-keywords}#memory::details-content{height:0;overflow:clip;opacity:0;transition:height .4s var(--ease),opacity .25s,content-visibility .4s allow-discrete}#memory[open]::details-content{height:auto;opacity:1}}
+h1{font:600 clamp(1.875rem,3vw,2.25rem)/1.12 var(--head);letter-spacing:-.03em}
+#sub{margin-top:6px;max-width:52ch}
+h2{font:600 1.1875rem/1.3 var(--head);letter-spacing:-.02em}
+button{font:500 .9375rem/1.2 "Instrument Sans",system-ui,sans-serif;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;min-height:44px;padding:0 16px;cursor:pointer;touch-action:manipulation;transition:transform .35s var(--ease),background .15s,border-color .15s,color .15s}
+button:hover{border-color:var(--ink)}button:active{transform:scale(.96);transition-duration:.08s}
+button[aria-pressed=true],.main{background:var(--ink);border-color:var(--ink);color:#fff}.main:hover{background:#22365f}
+:is(button,textarea,summary):focus-visible,input:focus-visible+svg{outline:2px solid var(--ink);outline-offset:3px}
+
+/* Today */
+#today{padding-block:6px 10px}#three>li+li{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:start}
+.row label{display:grid;grid-template-columns:24px minmax(0,1fr);gap:14px;padding:18px 0;cursor:pointer}
+.box{position:relative;width:24px;height:24px;margin-top:2px;transition:transform .35s var(--ease)}label:active .box{transform:scale(.86);transition-duration:.08s}
+.box input{position:absolute;inset:-10px;margin:0;opacity:0;cursor:pointer}
+.box svg{display:block;width:24px;height:24px;border-radius:50%;overflow:visible;pointer-events:none}
+.box circle{fill:#fff;stroke:#7b8aa5;stroke-width:1.5;transition:fill .2s,stroke .2s}label:hover circle{stroke:var(--ink)}
+.box path{fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14;stroke-dashoffset:14;transition:stroke-dashoffset .12s}
+input:checked+svg circle{fill:var(--ink);stroke:var(--ink)}input:checked+svg path{stroke-dashoffset:0;transition:stroke-dashoffset .32s var(--ease) .06s}
+.do{font-size:1.1875rem;font-weight:600;line-height:1.4;letter-spacing:-.018em}
+mark{color:inherit;background:linear-gradient(var(--mark),var(--mark)) 0 50%/100% 100% no-repeat;border-radius:3px;padding:.08em .3em;margin-left:-.3em;-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background-size .5s var(--ease),color .3s;animation:sweep .7s var(--ease) calc(var(--i)*.11s + .12s) backwards}
+@keyframes sweep{from{background-size:0 100%}}
+/* Done lifts the highlighter off, the way it went on: left to right. */
+label:has(input:checked) mark{background-size:0 100%;background-position:100% 50%;color:var(--soft)}
+.first{display:block;margin-top:5px}.why{display:block;margin-top:3px;color:var(--soft);font-size:.9375rem;max-width:56ch}
+.more{margin-top:9px;border-color:transparent;color:var(--soft);padding-inline:12px;margin-right:-12px}.more:hover,.more[aria-expanded=true]{color:var(--ink);background:var(--wash);border-color:transparent}
+.fold{grid-column:1/-1;display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .4s var(--ease),opacity .2s,visibility 0s .4s}
+.fold>div{overflow:hidden;display:flex;flex-wrap:wrap;gap:8px;padding-left:38px}.fold>div::after{content:"";flex-basis:100%;height:10px}
+.open>.fold{grid-template-rows:1fr;visibility:visible;opacity:1;transition-delay:0s}
+#yes{margin:4px 0 12px}
+
+/* The one thing to point out */
+#poke{background:var(--wash);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 40px;padding-block:22px}
+#poke p{color:var(--soft)}#poke h2{font:600 1rem/1.4 "Instrument Sans",system-ui,sans-serif;letter-spacing:0}.chips{display:flex;flex-wrap:wrap;gap:8px}
+
+/* Is the time going where they said? One bar, then one word for each direction. */
+#share{margin-top:6px;color:var(--soft)}#share b{font-weight:500;color:var(--ink)}
+.bar{display:flex;gap:2px;height:12px;margin-top:16px}.bar i{display:block;flex:0 1 auto;border-radius:3px;background:#a8cdf3;transition:flex-grow .6s var(--ease);min-width:3px}.bar i:first-child{background:var(--ink)}
+.ends{display:flex;justify-content:space-between;gap:16px;margin-top:7px;font-size:.875rem;color:var(--soft)}.ends span:last-child{text-align:right}.ends b{font-weight:500;color:var(--ink)}
+.facts{margin-top:12px}.facts li{padding:12px 0;border-top:1px solid var(--line)}.facts li:last-child{padding-bottom:0}#dir-rows{margin-top:22px}
+.top{display:flex;justify-content:space-between;gap:16px;align-items:baseline}.top b{font-weight:500}.top em{font-style:normal;white-space:nowrap}
+.facts .quiet b{font-weight:400}.facts .quiet em{color:var(--soft);font-size:.9375rem}.facts .quiet{padding:9px 0}
+.facts small{display:block;color:var(--soft);line-height:1.45;margin-top:2px}
+.new{animation:arrive .45s var(--ease)}@keyframes arrive{from{opacity:0;transform:translateY(6px)}}
+.plain{margin-top:12px}.plain li{padding:9px 0;border-top:1px solid var(--line)}.plain small{display:block;color:var(--soft)}.plain+h2,.facts+h2{margin-top:28px}
+
+/* To Claude */
+#say{position:fixed;z-index:1;inset:auto 0 max(18px,env(safe-area-inset-bottom));max-width:640px;border:1.5px solid var(--ink);border-radius:18px;background:#fff;padding:6px}
+#changes{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .4s var(--ease),opacity .25s}#changes.on{grid-template-rows:1fr;opacity:1}
+#changes p{overflow:hidden;font-size:.9375rem;line-height:1.45;max-height:6.6em}#changes span{display:block;padding:9px 14px 7px}
+.write{display:flex;gap:6px;align-items:end}.write label{flex:1}
+textarea{display:block;width:100%;height:44px;max-height:128px;resize:none;overflow:hidden;font:inherit;line-height:24px;color:inherit;caret-color:var(--ink);background:none;border:0;border-radius:12px;padding:10px 14px}textarea::placeholder{color:var(--soft);opacity:1}textarea:focus-visible{outline-offset:-2px}
+#copy{white-space:nowrap}
+.out{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:820px){main>*{grid-column:1/-1!important}#poke{display:block}.chips{margin-top:14px}}
+@media(max-width:480px){.sky{border-radius:22px}.fold>div{padding-left:0}#say{width:calc(100% - 24px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-property:opacity,background-color,color!important;transition-duration:.15s!important;transition-delay:0s!important}}
+@media(prefers-contrast:more){:root{--soft:#333;--line:#777}}
+</style>
+</head>
+<body>
+<header><span class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#0f1e3d"/><g fill="#ffe14d"><rect x="7" y="7" width="4" height="16" rx="1.4"/><rect x="13" y="10.5" width="4" height="9" rx="1.4"/><rect x="19" y="13" width="4" height="4" rx="1.4"/></g></svg>Unload</span><span id="on"></span></header>
+<div class="sky">
+<div class="title"><h1 id="head"></h1><p id="sub" role="status"></p></div>
+<main>
+  <section id="today" aria-labelledby="head">
+    <ol id="three"></ol>
+    <button id="yes" type="button" aria-pressed="false" hidden>These look right</button>
+  </section>
+  <section id="going"><h2>Where you're going</h2><div id="split" hidden><p id="share"></p><div class="bar" aria-hidden="true"><i id="toward"></i><i id="rest"></i></div><div class="ends" aria-hidden="true"><span>Your direction <b id="toward-n"></b></span><span>Everything else <b id="rest-n"></b></span></div></div><ul class="facts" id="dir-rows"></ul></section>
+  <section id="poke" hidden><div><h2 id="poke-text"></h2><p id="poke-ask"></p></div><div class="chips" id="poke-chips"></div></section>
+  <details id="memory" hidden><summary>What Unload remembers<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></summary><div id="cells"></div></details>
+</main>
+</div>
+<div id="say"><div id="changes"><p><span id="made"></span></p></div><div class="write"><label><span class="out">Anything else to tell Claude</span><textarea id="text" rows="1" placeholder="Add a note"></textarea></label><button class="main" id="copy" type="button">Copy for Claude</button></div></div>
+<script>
+(() => {
+  const D = /*DATA*/null, $ = id => document.getElementById(id), DAY = 864e5, calm = matchMedia("(prefers-reduced-motion:reduce)");
+  const make = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+  const draw = (box, ...shapes) => { const NS = "http://www.w3.org/2000/svg", s = document.createElementNS(NS, "svg"); s.setAttribute("viewBox", box); s.setAttribute("aria-hidden", "true"); for (const [tag, at] of shapes) { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); s.append(e); } return s; };
+  const nice = (d, o) => new Date(d + "T12:00:00").toLocaleDateString("en", o || { month: "short", day: "numeric" }), long = { weekday: "long", month: "long", day: "numeric" };
+  const n = D.three.length, ticks = [], asks = D.three.map(() => ""), goals = new Map(); let reply = "";
+  $("on").textContent = nice(D.today, long);
+
+  // ---- Where you're going. The board says it in words; the one bar shows the split. ----
+  const cell = (id, h, rows, cls) => { if (!rows.length) return; const c = make("section"), ul = make("ul", "", cls); c.id = id; ul.append(...rows); c.append(make("h2", h), ul); $("cells").append(c); $("memory").hidden = false; return c; };
+  const S = D.share, base = S.toward;
+  function split() {
+    const now = D.three.filter((t, i) => D.draft && t.direction && ticks[i] && ticks[i].checked).length, more = D.three.filter((t, i) => D.draft && !t.direction && ticks[i] && ticks[i].checked).length, a = base + now, b = S.total - base + more, all = a + b, part = a / all;
+    $("split").hidden = !D.directions.length || !all; if (!all) return;
+    const words = part === 1 ? "All" : part > .8 ? "Nearly all" : part > .55 ? "Most" : part >= .45 ? "About half" : part > .2 ? "Less than half" : part ? "Very little" : "None";
+    $("share").replaceChildren(make("b", words), ` of what you picked in the last four weeks was for your direction.`);
+    $("toward").style.flexGrow = a; $("rest").style.flexGrow = b; $("toward").hidden = !a; $("rest").hidden = !b; $("toward-n").textContent = a; $("rest-n").textContent = b;
+  }
+  D.directions.forEach(t => {
+    const li = make("li"), top = make("div", "", "top"), state = make("em", t.state), fact = make("small"), picked = t.picked.length, done = t.done.length;
+    const say = moved => { const p = picked + (moved && !t.picked.includes(D.on) ? 1 : 0), d = done + (moved && !t.done.includes(D.on) ? 1 : 0), word = moved ? "Moved today" : t.state; fact.textContent = !p ? "Not picked in the last four weeks" : `Done ${d} of ${p} times` + (moved || t.state !== "Slipping" ? "" : `, last picked ${nice(t.picked[picked - 1])}`); if (state.textContent !== word) { state.textContent = word; state.className = ""; void state.offsetWidth; state.className = "new"; } };
+    top.append(make("b", t.name), state); li.append(top); if (t.text) li.append(make("small", t.text)); li.append(fact); $("dir-rows").append(li); say(false); goals.set(t.id, say);
+  });
+  if (!D.directions.length) $("dir-rows").append(make("li", "Nothing here yet. Tell Claude “start Unload” to set it.", "soft"));
+  split();
+
+  // ---- Today ----
+  function head() {
+    const left = ticks.filter(t => !t.checked).length, moved = D.three.filter((t, i) => t.direction && ticks[i].checked).map(t => t.name), old = D.on && D.on !== D.today;
+    $("head").textContent = !n ? "Nothing picked yet" : !left ? "All done" : left === n ? ["", "One thing", "Two things", "Three things"][n] : left === 1 ? "One left" : "Two left";
+    $("sub").textContent = !n ? "Tell Claude “unload this for me” and say what's on your mind." : moved.length ? `You moved ${moved.join(" and ")} forward${old ? "" : " today"}.` : !left ? "Nothing else needs you from this list." : D.draft ? "A suggestion. Nothing's picked until you say so." : old ? `From ${nice(D.on, long)}.` : D.skip ? `Nothing here moves your direction today. You said: ${D.skip}` : "The rest can wait.";
+  }
+  D.three.forEach((t, i) => {
+    const li = make("li"), row = make("div", "", "row"), l = make("label"), box = make("span", "", "box"), input = make("input"), text = make("span"), b = make("span", "", "do"), more = make("button", "Change", "more"), fold = make("div", "", "fold"), in_ = make("div");
+    input.type = "checkbox"; input.checked = t.done; ticks.push(input);
+    box.append(input, draw("0 0 24 24", ["circle", { cx: 12, cy: 12, r: 11.25 }], ["path", { d: "m7.5 12.4 3 3 6-6.6" }]));
+    const m = make("mark", t.do); m.style.setProperty("--i", i); b.append(m); text.append(b, make("span", t.first + (t.by ? ". " + t.by : ""), "first"), make("span", t.why, "why")); l.append(box, text);
+    more.type = "button"; more.setAttribute("aria-expanded", "false"); more.setAttribute("aria-label", "Change: " + t.do); fold.id = "fold" + i; more.setAttribute("aria-controls", fold.id);
+    more.addEventListener("click", () => more.setAttribute("aria-expanded", String(row.classList.toggle("open"))));
+    ["Smaller first step", "Not today", "Stop suggesting this"].forEach(a => { const c = make("button", a); c.type = "button"; c.setAttribute("aria-pressed", "false"); c.addEventListener("click", () => { asks[i] = asks[i] === a ? "" : a; for (const x of in_.children) x.setAttribute("aria-pressed", String(x.textContent === asks[i])); tell(); }); in_.append(c); });
+    fold.append(in_); row.append(l, more, fold); li.append(row); $("three").append(li);
+    // One tick, one cause: the highlighter lifts, and the direction it belongs to says it moved.
+    input.addEventListener("change", () => { const g = goals.get(t.thread); if (g && D.on === D.today) g(input.checked); split(); head(); tell(); if (input.checked && !calm.matches && ticks.every(x => x.checked)) settle(); });
+  });
+  // All three done: the bars in the mark, everything you said narrowing to little, settle once.
+  function settle() { document.querySelectorAll(".brand g rect").forEach((r, i) => r.animate([{ transform: "scaleY(1)" }, { transform: `scaleY(${[.22, .5, 1.4][i]})`, offset: .35 }, { transform: "scaleY(1)" }], { duration: 900, delay: i * 70, easing: "cubic-bezier(.22,1,.36,1)" })); }
+  head();
+  $("yes").hidden = !D.draft || !n;
+  $("yes").addEventListener("click", () => { const on = $("yes").getAttribute("aria-pressed") !== "true"; $("yes").setAttribute("aria-pressed", String(on)); tell(); });
+
+  // ---- One thing pointed out, with answers ----
+  if (D.poke) {
+    const last = D.poke.dates[D.poke.dates.length - 1], A = { drift: ["Make room for it", "My direction changed"], stuck: ["Make the step smaller", "Let it go"], returning: ["Do it this week", "Put it on Not now"], crowding: ["It belongs there", "It's taking over"], moving: ["Keep it going"] }[D.poke.kind] || [];
+    $("poke").hidden = false; $("poke-text").textContent = D.poke.text; $("poke-ask").textContent = D.poke.ask + (last ? ` ${D.poke.kind === "drift" ? "Last picked" : "Last time:"} ${nice(last)}.` : "");
+    [...A, "Not now, thanks"].forEach(a => { const c = make("button", a); c.type = "button"; c.setAttribute("aria-pressed", "false"); c.addEventListener("click", () => { reply = reply === a ? "" : a; for (const x of $("poke-chips").children) x.setAttribute("aria-pressed", String(x.textContent === reply)); tell(); }); $("poke-chips").append(c); });
+  }
+
+  // ---- The rest, in words ----
+  const line = l => make("li", l.text ? l.name + ": " + l.text : l.name), days = k => k === 1 ? "1 day" : k + " days";
+  const others = D.others.slice(0, 5).map(t => { const li = make("li", "", "quiet"), top = make("div", "", "top"); top.append(make("b", t.name), make("em", t.picked.length ? `done ${t.done.length} of ${t.picked.length}` : `said on ${days(t.said.length)}, never picked`)); li.append(top); return li; });
+  const cells = [cell("mind", "Also on your mind", others, "facts"), cell("work", "How you work", D.pages.how.map(line), "plain"), cell("keep", "What you won't trade", D.pages.values.map(line), "plain")];
+  const extra = (h, rows, into) => { if (!rows.length) return; if (!into) { cell("more-" + h.replace(" ", "-"), h, rows, "plain"); return; } const ul = make("ul", "", "plain"); ul.append(...rows); into.append(make("h2", h), ul); };
+  extra("Not now", D.pages.later.map(line), cells[2]);
+  extra("What changed", D.learned.slice(0, 3).map(e => { const li = make("li", !e.add ? `Removed “${e.was}”` : e.add); li.append(make("small", `${nice(e.on)}. ${e.why}`)); return li; }), cells[1]);
+
+  // ---- To Claude. This file can't write to Unload's memory, so what you did becomes a message. ----
+  function changes() {
+    const out = [], done = [], undone = []; D.three.forEach((t, i) => { if (ticks[i].checked !== t.done) (ticks[i].checked ? done : undone).push(t.do); });
+    if ($("yes").getAttribute("aria-pressed") === "true") out.push("These look right.");
+    if (done.length) out.push(`Done: ${done.join("; ")}.`); if (undone.length) out.push(`Not done after all: ${undone.join("; ")}.`);
+    D.three.forEach((t, i) => { if (asks[i]) out.push(`${asks[i]}: ${t.do}.`); }); if (reply) out.push(`About ${D.poke.name}: ${reply}.`);
+    return out.join(" ");
+  }
+  function tell() { const c = changes(); if (c) $("made").textContent = c; $("changes").classList.toggle("on", !!c); $("changes").setAttribute("aria-hidden", String(!c)); }
+  const text = $("text"), fit = () => { text.style.height = "44px"; text.style.height = Math.min(128, text.scrollHeight) + "px"; text.style.overflowY = text.scrollHeight > 128 ? "auto" : "hidden"; };
+  text.addEventListener("input", fit); tell(); let wait;
+  $("copy").addEventListener("click", async () => {
+    const say = m => { $("copy").textContent = m; clearTimeout(wait); wait = setTimeout(() => { $("copy").textContent = "Copy for Claude"; }, 2400); }, body = [changes(), text.value.trim()].filter(Boolean).join(" ");
+    if (!body) { text.focus(); return say("Nothing changed yet"); }
+    const all = `Unload${D.on ? ", " + nice(D.on) : ""}. ${body}`;
+    try { await navigator.clipboard.writeText(all); say("Copied, now paste"); } catch { text.value = all; fit(); text.select(); say("Press Ctrl+C"); }
+  });
+})();
+</script>
+</body>
+</html>
