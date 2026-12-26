@@ -1,6 +1,6 @@
 {
-  "name": "unload",
-  "owner": { "name": "Unload" },
+  "name": "trivet",
+  "owner": { "name": "Trivet" },
   "description": "Say everything on your mind. Get three things that matter.",
-  "plugins": [{ "name": "unload", "source": "./", "description": "Picks three things by where you said you're going, remembers what you did, and points out the pattern." }]
+  "plugins": [{ "name": "trivet", "source": "./", "description": "Picks three things by where you said you're going, remembers what you did, and points out the pattern." }]
 }

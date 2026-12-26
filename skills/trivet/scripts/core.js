@@ -1,4 +1,4 @@
-// Unload core: the rules, with no page and no network. Runs in the browser and in Node.
+// The core rules, with no page and no network. Runs in the browser and in Node.
 (function (root) {
   const MAX_TOMORROW = 3, MAX_THOUGHTS = 40, MAX_CHARS = 9000, DAY_START = 5, EVENING = 20, KEEP_DAYS = 7;
   const KINDS = ["tomorrow", "later", "letgo"];

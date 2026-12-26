@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Unload's memory. Plain files in one folder on the person's own computer, no network, no packages.
+// Trivet's memory. Plain files in one folder on the person's own computer, no network, no packages.
 // Claude does the talking. This file holds the rules: three at most, one for the direction, one poke at a time,
 // and patterns that are counted, never guessed.
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os");
@@ -94,18 +94,18 @@ function checkThree(input, pages) {
   return { three, ...(skip && { skip }), ...(input.draft === true && { draft: true }) };
 }
 
-// ---- The blind test: the same morning, plain Claude and Unload, no labels ----
+// ---- The blind test: the same morning, plain Claude and Trivet, no labels ----
 const NEED = 4, MORNINGS = 5;
 function tests(log) { const by = new Map(); for (const e of log) { if (e.type === "test") by.set(e.id, { ...e }); if (e.type === "picked" && by.has(e.id)) by.get(e.id).choice = e.choice; } return [...by.values()]; }
 function score(log) {
-  const done = tests(log).filter(t => t.choice), won = done.filter(t => t.choice === t.unload).length;
+  const done = tests(log).filter(t => t.choice), won = done.filter(t => t.choice === t.trivet).length;
   if (done.length < MORNINGS) return `${done.length} of ${MORNINGS} mornings done. The score stays hidden until all ${MORNINGS} are in, so it can't sway the next pick.`;
-  return `Unload was picked ${won} of ${done.length} times; the plain chat ${done.filter(t => t.choice !== "neither" && t.choice !== t.unload).length}; neither ${done.filter(t => t.choice === "neither").length}. ` + (won / done.length >= NEED / MORNINGS ? "It passed." : `It needed ${NEED} in ${MORNINGS}. The idea isn't strong enough yet.`);
+  return `Trivet was picked ${won} of ${done.length} times; the plain chat ${done.filter(t => t.choice !== "neither" && t.choice !== t.trivet).length}; neither ${done.filter(t => t.choice === "neither").length}. ` + (won / done.length >= NEED / MORNINGS ? "It passed." : `It needed ${NEED} in ${MORNINGS}. The idea isn't strong enough yet.`);
 }
 
 // ---- Files ----
 function open(dir) {
-  const file = n => path.join(dir, n), need = () => fs.existsSync(file("direction.md")) || stop(`There's no Unload folder at ${dir} yet. Run start first.`);
+  const file = n => path.join(dir, n), need = () => fs.existsSync(file("direction.md")) || stop(`There's no Trivet folder at ${dir} yet. Run start first.`);
   const box = {
     dir,
     init() {
@@ -145,7 +145,7 @@ function open(dir) {
         learned: log.filter(e => e.type === "learned").slice(-6).reverse(), window: WINDOW };
       const born = (log.find(e => e.type === "learned") || {}).on; data.learned = data.learned.filter(e => e.on !== born);   // the first day is setting up, not a change
       const html = fs.readFileSync(path.join(__dirname, "board.html"), "utf8").replace("/*DATA*/null", () => JSON.stringify(data).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " "));
-      fs.writeFileSync(file("Unload.html"), html); return file("Unload.html");
+      fs.writeFileSync(file("Trivet.html"), html); return file("Trivet.html");
     }
   };
   return box;
@@ -169,10 +169,10 @@ function main(cmd, input, today, dir) {
     case "poke": { const log = box.log(), p = poke(log, box.pages(), today, box.settings().poke); if (!p) return "Nothing to point out today. Say nothing about it."; if (!log.some(e => e.type === "poked" && e.on === today)) box.add({ on: today, type: "poked", pattern: p.id }); return say(p); }
     case "patterns": return say(patterns(box.log(), box.pages(), today));
     case "blind": {
-      const v = json(), side = x => { const a = (Array.isArray(x) ? x : []).slice(0, 3).map(t => ({ do: tidy(t && t.do, 80), first: tidy(t && t.first, 140), why: tidy(t && t.why, 160) })).filter(t => t.do); return a.length ? a : stop("Give plain and unload, each a list of {do, first, why}."); };
+      const v = json(), side = x => { const a = (Array.isArray(x) ? x : []).slice(0, 3).map(t => ({ do: tidy(t && t.do, 80), first: tidy(t && t.first, 140), why: tidy(t && t.why, 160) })).filter(t => t.do); return a.length ? a : stop("Give plain and trivet, each a list of {do, first, why}."); };
       box.pages(); if (tests(box.log()).some(t => !t.choice)) stop("The last one has no pick yet. Save it with picked first.");
-      const plain = side(v.plain), mine = side(v.unload), first = require("node:crypto").randomInt(2) === 0, show = a => a.map((t, i) => `${i + 1}. ${t.do}\n   First: ${t.first}\n   Why: ${t.why}`).join("\n");
-      box.add({ on: today, type: "test", id: tests(box.log()).length + 1, unload: first ? "A" : "B" });                 // the lists aren't kept, only which letter was which
+      const plain = side(v.plain), mine = side(v.trivet), first = require("node:crypto").randomInt(2) === 0, show = a => a.map((t, i) => `${i + 1}. ${t.do}\n   First: ${t.first}\n   Why: ${t.why}`).join("\n");
+      box.add({ on: today, type: "test", id: tests(box.log()).length + 1, trivet: first ? "A" : "B" });                 // the lists aren't kept, only which letter was which
       return `A\n${show(first ? mine : plain)}\n\nB\n${show(first ? plain : mine)}`;
     }
     case "picked": { const { choice } = json(), t = tests(box.log()).find(t => !t.choice); if (!t) stop("There's no comparison waiting."); if (!["A", "B", "neither"].includes(choice)) stop("choice is A, B or neither."); box.add({ on: today, type: "picked", id: t.id, choice }); return score(box.log()); }
@@ -188,7 +188,7 @@ function main(cmd, input, today, dir) {
 module.exports = { main, open, lines, slug, threads, patterns, state, poke, checkThree, checkSaid, tests, score };
 if (require.main === module) {
   const cmd = process.argv[2], reads = ["check", "said", "three", "done", "answer", "learn", "set", "blind", "picked"].includes(cmd);
-  const today = isDay(process.env.UNLOAD_TODAY) ? process.env.UNLOAD_TODAY : C.dayKey(new Date());
-  try { console.log(main(cmd, reads ? fs.readFileSync(0, "utf8") : "", today, process.env.UNLOAD_HOME || path.join(os.homedir(), "Unload"))); }
-  catch (e) { console.error(e.plain ? e.message : "Unload couldn't do that: " + e.message); process.exitCode = 1; }
+  const today = isDay(process.env.TRIVET_TODAY) ? process.env.TRIVET_TODAY : C.dayKey(new Date());
+  try { console.log(main(cmd, reads ? fs.readFileSync(0, "utf8") : "", today, process.env.TRIVET_HOME || path.join(os.homedir(), "Trivet"))); }
+  catch (e) { console.error(e.plain ? e.message : "Trivet couldn't do that: " + e.message); process.exitCode = 1; }
 }

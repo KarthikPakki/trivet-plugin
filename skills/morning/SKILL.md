@@ -1,6 +1,6 @@
 ---
 name: morning
-description: The morning Unload. Suggests today's three and opens the board, ready to talk through and change. Use for "good morning", "my unload", "show my Unload board", "send me this every morning", or when a scheduled Unload run starts.
+description: The morning Trivet. Suggests today's three and opens the board, ready to talk through and change. Use for "good morning", "my trivet", "show my Trivet board", "send me this every morning", or when a scheduled Trivet run starts.
 ---
 
-Read `../unload/SKILL.md`, then follow `../unload/guides/morning.md`.
+Read `../trivet/SKILL.md`, then follow `../trivet/guides/morning.md`.

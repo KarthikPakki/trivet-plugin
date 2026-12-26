@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Your Unload</title>
+<title>Your Trivet</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -92,7 +92,7 @@ textarea{display:block;width:100%;height:44px;max-height:128px;resize:none;overf
 </style>
 </head>
 <body>
-<header><span class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#0f1e3d"/><g fill="#ffe14d"><rect x="7" y="7" width="4" height="16" rx="1.4"/><rect x="13" y="10.5" width="4" height="9" rx="1.4"/><rect x="19" y="13" width="4" height="4" rx="1.4"/></g></svg>Unload</span><span id="on"></span></header>
+<header><span class="brand"><svg viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#0f1e3d"/><g fill="#ffe14d"><rect x="7" y="7" width="4" height="16" rx="1.4"/><rect x="13" y="10.5" width="4" height="9" rx="1.4"/><rect x="19" y="13" width="4" height="4" rx="1.4"/></g></svg>Trivet</span><span id="on"></span></header>
 <div class="sky">
 <div class="title"><h1 id="head"></h1><p id="sub" role="status"></p></div>
 <main>
@@ -102,7 +102,7 @@ textarea{display:block;width:100%;height:44px;max-height:128px;resize:none;overf
   </section>
   <section id="going"><h2>Where you're going</h2><div id="split" hidden><p id="share"></p><div class="bar" aria-hidden="true"><i id="toward"></i><i id="rest"></i></div><div class="ends" aria-hidden="true"><span>Your direction <b id="toward-n"></b></span><span>Everything else <b id="rest-n"></b></span></div></div><ul class="facts" id="dir-rows"></ul></section>
   <section id="poke" hidden><div><h2 id="poke-text"></h2><p id="poke-ask"></p></div><div class="chips" id="poke-chips"></div></section>
-  <details id="memory" hidden><summary>What Unload remembers<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></summary><div id="cells"></div></details>
+  <details id="memory" hidden><summary>What Trivet remembers<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></summary><div id="cells"></div></details>
 </main>
 </div>
 <div id="say"><div id="changes"><p><span id="made"></span></p></div><div class="write"><label><span class="out">Anything else to say</span><textarea id="text" rows="1" placeholder="Add a note"></textarea></label><button class="main" id="copy" type="button">Copy for your chat</button></div></div>
@@ -130,14 +130,14 @@ textarea{display:block;width:100%;height:44px;max-height:128px;resize:none;overf
     const say = moved => { const p = picked + (moved && !t.picked.includes(D.on) ? 1 : 0), d = done + (moved && !t.done.includes(D.on) ? 1 : 0), word = moved ? "Moved today" : t.state; fact.textContent = !p ? "Not picked in the last four weeks" : `Done ${d} of ${p} times` + (moved || t.state !== "Slipping" ? "" : `, last picked ${nice(t.picked[picked - 1])}`); if (state.textContent !== word) { state.textContent = word; state.className = ""; void state.offsetWidth; state.className = "new"; } };
     top.append(make("b", t.name), state); li.append(top); if (t.text) li.append(make("small", t.text)); li.append(fact); $("dir-rows").append(li); say(false); goals.set(t.id, say);
   });
-  if (!D.directions.length) $("dir-rows").append(make("li", "Nothing here yet. Say “start Unload” to set it.", "soft"));
+  if (!D.directions.length) $("dir-rows").append(make("li", "Nothing here yet. Say “start Trivet” to set it.", "soft"));
   split();
 
   // ---- Today ----
   function head() {
     const left = ticks.filter(t => !t.checked).length, moved = D.three.filter((t, i) => t.direction && ticks[i].checked).map(t => t.name), old = D.on && D.on !== D.today;
     $("head").textContent = !n ? "Nothing picked yet" : !left ? "All done" : left === n ? ["", "One thing", "Two things", "Three things"][n] : left === 1 ? "One left" : "Two left";
-    $("sub").textContent = !n ? "Say “unload this for me” and say what's on your mind." : moved.length ? `You moved ${moved.join(" and ")} forward${old ? "" : " today"}.` : !left ? "Nothing else needs you from this list." : D.draft ? "A suggestion. Nothing's picked until you say so." : old ? `From ${nice(D.on, long)}.` : D.skip ? `Nothing here moves your direction today. You said: ${D.skip}` : "The rest can wait.";
+    $("sub").textContent = !n ? "Say “my head is full”, then everything on your mind." : moved.length ? `You moved ${moved.join(" and ")} forward${old ? "" : " today"}.` : !left ? "Nothing else needs you from this list." : D.draft ? "A suggestion. Nothing's picked until you say so." : old ? `From ${nice(D.on, long)}.` : D.skip ? `Nothing here moves your direction today. You said: ${D.skip}` : "The rest can wait.";
   }
   D.three.forEach((t, i) => {
     const li = make("li"), row = make("div", "", "row"), l = make("label"), box = make("span", "", "box"), input = make("input"), text = make("span"), b = make("span", "", "do"), more = make("button", "Change", "more"), fold = make("div", "", "fold"), in_ = make("div");
@@ -172,7 +172,7 @@ textarea{display:block;width:100%;height:44px;max-height:128px;resize:none;overf
   extra("Not now", D.pages.later.map(line), cells[2]);
   extra("What changed", D.learned.slice(0, 3).map(e => { const li = make("li", !e.add ? `Removed “${e.was}”` : e.add); li.append(make("small", `${nice(e.on)}. ${e.why}`)); return li; }), cells[1]);
 
-  // ---- To Claude. This file can't write to Unload's memory, so what you did becomes a message. ----
+  // ---- To Claude. This file can't write to Trivet's memory, so what you did becomes a message. ----
   function changes() {
     const out = [], done = [], undone = []; D.three.forEach((t, i) => { if (ticks[i].checked !== t.done) (ticks[i].checked ? done : undone).push(t.do); });
     if ($("yes").getAttribute("aria-pressed") === "true") out.push("These look right.");
@@ -186,7 +186,7 @@ textarea{display:block;width:100%;height:44px;max-height:128px;resize:none;overf
   $("copy").addEventListener("click", async () => {
     const say = m => { $("copy").textContent = m; clearTimeout(wait); wait = setTimeout(() => { $("copy").textContent = "Copy for your chat"; }, 2400); }, body = [changes(), text.value.trim()].filter(Boolean).join(" ");
     if (!body) { text.focus(); return say("Nothing changed yet"); }
-    const all = `Unload${D.on ? ", " + nice(D.on) : ""}. ${body}`;
+    const all = `Trivet${D.on ? ", " + nice(D.on) : ""}. ${body}`;
     try { await navigator.clipboard.writeText(all); say("Copied, now paste"); } catch { text.value = all; fit(); text.select(); say("Press Ctrl+C"); }
   });
 })();
