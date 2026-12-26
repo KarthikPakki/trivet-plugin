@@ -5,10 +5,16 @@
 const fs = require("node:fs"), path = require("node:path"), os = require("node:os");
 const C = require("./core.js");
 const PAGES = ["direction", "values", "how-i-work", "not-now"], DAY = 864e5, WINDOW = 28, REST = 14;
+// Reasons and replies are picked from these. Free words are refused, so nothing someone confides ends up in a file.
+const SKIPS = { emergency: "Something urgent came first.", deadline: "A deadline came first.", rest: "You wanted a lighter day.", other: "Something else came first." };
+const WHYS = { start: "From your first five minutes", asked: "You asked for it", edits: "You kept changing it", answer: "From something pointed out", undo: "Put back" };
+const ANSWERS = ["will-do", "changed", "let-go", "not-now", "other"];
+const pick = (v, from, what) => { const all = Array.isArray(from) ? from : Object.keys(from); return all.includes(v) ? v : stop(`${what} is one of: ${all.join(", ")}. Their own words aren't saved.`); };
 const POKES = ["daily", "weekly", "off"];
 
 const tidy = (v, n) => typeof v === "string" ? v.replace(/[\s\u0000-\u001f\u007f\u200b-\u200f\u2028-\u202e\u2066-\u2069]+/g, " ").trim().slice(0, n).trim() : "";
-const slug = v => tidy(v, 60).toLowerCase().normalize("NFKD").replace(/\p{M}/gu, "").replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/g, "");
+// Latin accents are dropped, so "café" and "cafe" match. Marks that make other scripts' letters stay. A name that's only an emoji still gets an id.
+const slug = v => { const t = tidy(v, 60); return t.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{M}\p{N}]+/gu, "-").replace(/^-|-$/g, "").normalize("NFC") || [...t].map(c => c.codePointAt(0).toString(16)).join("-"); };
 const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
 const isDay = v => /^\d{4}-\d\d-\d\d$/.test(v || "") && !isNaN(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v;
 const stop = msg => { const e = new Error(msg); e.plain = true; throw e; };
@@ -89,8 +95,8 @@ function checkThree(input, pages) {
   for (const t of three) if (!t.do || !t.first || !t.why) stop("Each one needs do, first (a first step) and why.");
   if (new Set(three.map(t => t.thread)).size !== three.length) stop("Two of these are the same thread. Join them or drop one.");
   for (const t of three) { const d = dirs.find(d => d.id === t.thread); t.direction = !!d; if (d) t.name = d.name; }
-  const skip = tidy(input.skip, 160);
-  if (dirs.length && !three.some(t => t.direction) && !skip) stop(`None of these moves their direction (${dirs.map(d => d.id).join(", ")}). Swap one in, however small, or give "skip" with the reason they gave you.`);
+  const skip = input.skip ? pick(input.skip, SKIPS, "skip") : "";
+  if (dirs.length && !three.some(t => t.direction) && !skip) stop(`None of these moves their direction (${dirs.map(d => d.id).join(", ")}). Swap one in, however small, or ask why and give "skip": ${Object.keys(SKIPS).join(", ")}.`);
   return { three, ...(skip && { skip }), ...(input.draft === true && { draft: true }) };
 }
 
@@ -105,7 +111,10 @@ function score(log) {
 
 // ---- Files ----
 function open(dir) {
-  const file = n => path.join(dir, n), need = () => fs.existsSync(file("direction.md")) || stop(`There's no Trivet folder at ${dir} yet. Run start first.`);
+  const file = n => path.join(dir, n), need = () => ["settings.json", "log.jsonl", ...PAGES.map(p => p + ".md")].some(n => fs.existsSync(file(n))) || stop(`There's no Trivet folder at ${dir} yet. Run start first.`);
+  // Written beside the file, then swapped in, so a crash can't leave half a page.
+  const write = (n, text) => { const tmp = file(`.${n}.${process.pid}.tmp`); fs.writeFileSync(tmp, text); try { fs.renameSync(tmp, file(n)); } catch { fs.writeFileSync(file(n), text); fs.rmSync(tmp, { force: true }); } };
+  const whole = e => e && typeof e === "object" && isDay(e.on) && e.type && ["three", "items"].every(k => e[k] === undefined || Array.isArray(e[k]) && e[k].every(t => t && typeof t.thread === "string"));
   const box = {
     dir,
     init() {
@@ -115,34 +124,37 @@ function open(dir) {
     },
     pages() { need(); return Object.fromEntries(PAGES.map(p => [p, fs.existsSync(file(p + ".md")) ? fs.readFileSync(file(p + ".md"), "utf8") : ""])); },
     settings() { try { const s = JSON.parse(fs.readFileSync(file("settings.json"), "utf8")); return { poke: POKES.includes(s.poke) ? s.poke : "daily" }; } catch { return { poke: "daily" }; } },
-    set(s) { need(); if (!POKES.includes(s.poke)) stop("poke is daily, weekly or off."); fs.writeFileSync(file("settings.json"), JSON.stringify({ poke: s.poke }, null, 2) + "\n"); },
+    set(s) { need(); if (!POKES.includes(s.poke)) stop("poke is daily, weekly or off."); write("settings.json", JSON.stringify({ poke: s.poke }, null, 2) + "\n"); },
     log() {
       if (!fs.existsSync(file("log.jsonl"))) return [];
-      return fs.readFileSync(file("log.jsonl"), "utf8").split("\n").flatMap(l => { try { const e = JSON.parse(l); return e && isDay(e.on) && e.type ? [e] : []; } catch { return []; } });   // a damaged line is skipped, the rest still counts
+      return fs.readFileSync(file("log.jsonl"), "utf8").split("\n").flatMap(l => { try { const e = JSON.parse(l); return whole(e) ? [e] : []; } catch { return []; } });   // a damaged line is skipped, the rest still counts
     },
-    add(e) { need(); fs.appendFileSync(file("log.jsonl"), JSON.stringify(e) + "\n"); },
+    add(e) {
+      need(); const f = file("log.jsonl"), had = fs.existsSync(f) ? fs.readFileSync(f) : "";
+      fs.appendFileSync(f, (had.length && had[had.length - 1] !== 10 ? "\n" : "") + JSON.stringify(e) + "\n");            // a line cut short by a crash mustn't swallow this one
+    },
     // Changes one line of one page, and keeps the old line so any change can be undone.
     learn({ page, add = "", replace = "", why }, on) {
-      const text = tidy(add, 240).replace(/^- /, ""), old = tidy(replace, 300).replace(/^- /, ""), reason = tidy(why, 200), now = box.pages()[page];
+      const text = tidy(add, 240).replace(/^- /, ""), old = tidy(replace, 300).replace(/^- /, ""), now = box.pages()[page] || (PAGES.includes(page) ? fs.readFileSync(path.join(__dirname, "../pages", page + ".md"), "utf8") : "");
       if (!PAGES.includes(page)) stop(`page is one of ${PAGES.join(", ")}.`);
-      if (!text && !old) stop("Give add, replace, or both."); if (!reason) stop("Give why, in their words.");
+      if (!text && !old) stop("Give add, replace, or both."); const reason = pick(why, WHYS, "why");
       const eol = now.includes("\r\n") ? "\r\n" : "\n", rows = now.replace(/\s+$/, "").split(/\r?\n/);
       if (old) { const i = rows.findIndex(r => /^- /.test(r) && tidy(r.slice(2), 300) === old); if (i < 0) stop("That line isn't on the page. Read it again and give the whole line."); rows.splice(i, 1, ...(text ? ["- " + text] : [])); }
       else { if (!/^- /.test(rows[rows.length - 1])) rows.push(""); rows.push("- " + text); }
       const next = rows.join(eol) + eol;
-      if (page === "direction" && lines(next).length > 3) stop("Direction holds three lines at most. Which one does this replace?");
-      fs.writeFileSync(file(page + ".md"), next); box.add({ on, type: "learned", page, add: text, was: old, why: reason });
+      if (page === "direction" && lines(next).length > Math.max(3, lines(now).length)) stop("Direction holds three lines at most. Which one does this replace?");
+      write(page + ".md", next); box.add({ on, type: "learned", page, add: text, was: old, why: reason });
     },
     board(today) {
       const log = box.log(), pages = box.pages(), by = picks(log, true), dates = [...by.keys()].filter(d => d <= today).sort(), on = dates[dates.length - 1], now = on && by.get(on);
       const dirs = lines(pages.direction), T = threads(log, today), found = patterns(log, pages, today), slots = ts => ts.reduce((n, t) => n + t.picked.length, 0), rank = t => t.picked.length * 2 + t.said.length;
       const row = t => ({ id: t.id, name: t.name, said: t.said, picked: t.picked, done: t.done });
-      const data = { today, on: on || "", three: now ? now.three.map((t, i) => ({ ...t, done: now.done.has(i) })) : [], skip: now ? now.skip : "", draft: !!now && now.draft, poke: poke(log, pages, today, box.settings().poke),
+      const data = { today, on: on || "", three: now ? now.three.map((t, i) => ({ ...t, done: now.done.has(i) })) : [], skip: now && SKIPS[now.skip] || "", draft: !!now && now.draft, poke: poke(log, pages, today, box.settings().poke),
         directions: dirs.map(d => ({ ...row(T.find(t => t.id === d.id) || { said: [], picked: [], done: [] }), id: d.id, name: d.name, text: d.text, state: state(d.id, found, T) })),
         share: { toward: slots(T.filter(t => dirs.some(d => d.id === t.id))), total: slots(T) },
         others: T.filter(t => !dirs.some(d => d.id === t.id)).sort((a, b) => rank(b) - rank(a)).slice(0, 8).map(row),
         pages: { values: lines(pages.values), how: lines(pages["how-i-work"]), later: lines(pages["not-now"]) },
-        learned: log.filter(e => e.type === "learned").slice(-6).reverse(), window: WINDOW };
+        learned: log.filter(e => e.type === "learned").slice(-6).reverse().map(e => ({ ...e, why: WHYS[e.why] || "" })), window: WINDOW };
       const born = (log.find(e => e.type === "learned") || {}).on; data.learned = data.learned.filter(e => e.on !== born);   // the first day is setting up, not a change
       const html = fs.readFileSync(path.join(__dirname, "board.html"), "utf8").replace("/*DATA*/null", () => JSON.stringify(data).replace(/</g, "\\u003c").replace(/\u2028|\u2029/g, " "));
       fs.writeFileSync(file("Trivet.html"), html); return file("Trivet.html");
@@ -177,7 +189,7 @@ function main(cmd, input, today, dir) {
     }
     case "picked": { const { choice } = json(), t = tests(box.log()).find(t => !t.choice); if (!t) stop("There's no comparison waiting."); if (!["A", "B", "neither"].includes(choice)) stop("choice is A, B or neither."); box.add({ on: today, type: "picked", id: t.id, choice }); return score(box.log()); }
     case "score": return score(box.log());
-    case "answer": { const { pattern, answer } = json(); if (!tidy(pattern, 90) || !tidy(answer, 200)) stop("Give pattern and answer."); box.add({ on: today, type: "answer", pattern: tidy(pattern, 90), answer: tidy(answer, 200) }); return `Noted. It won't come up again for ${REST} days.`; }
+    case "answer": { const { pattern, answer } = json(); if (!box.log().some(e => e.type === "poked" && e.pattern === pattern)) stop("Give pattern, the id that poke returned."); pick(answer, ANSWERS, "answer"); box.add({ on: today, type: "answer", pattern, answer }); return `Noted. It won't come up again for ${REST} days.`; }
     case "learn": box.learn(json(), today); return "Changed. The old line is kept in log.jsonl.";
     case "set": box.set(json()); return "Set.";
     case "board": return box.board(today);
@@ -189,6 +201,7 @@ module.exports = { main, open, lines, slug, threads, patterns, state, poke, chec
 if (require.main === module) {
   const cmd = process.argv[2], reads = ["check", "said", "three", "done", "answer", "learn", "set", "blind", "picked"].includes(cmd);
   const today = isDay(process.env.TRIVET_TODAY) ? process.env.TRIVET_TODAY : C.dayKey(new Date());
-  try { console.log(main(cmd, reads ? fs.readFileSync(0, "utf8") : "", today, process.env.TRIVET_HOME || path.join(os.homedir(), "Trivet"))); }
+  const home = (process.env.TRIVET_HOME || path.join(os.homedir(), "Trivet")).replace(/^~(?=$|[\\/])/, () => os.homedir());
+  try { if (!path.isAbsolute(home)) stop("TRIVET_HOME needs the full path of a folder."); console.log(main(cmd, reads ? fs.readFileSync(0, "utf8") : "", today, home)); }
   catch (e) { console.error(e.plain ? e.message : "Trivet couldn't do that: " + e.message); process.exitCode = 1; }
 }

@@ -29,9 +29,9 @@ Trivet asks seven short questions, one at a time. It shows you each line before 
 | "What have you learned about me?" | See it, change it, undo it |
 
 ## What it keeps
-Your four pages, the names of things you mentioned, what you picked and what you finished. They stay in a folder called `Trivet` in your user folder. Nothing is sent to us. What you say is handled by the AI app you use.
+Your four pages, the names of things you mentioned, what you picked with its first step, time and reason, what you finished, and what changed on your pages. When it points something out, or you skip your direction for a day, it saves which kind of answer you gave, not your words. If you try the blind test, it saves which list you chose. It all stays in a folder called `Trivet` in your user folder. Nothing is sent to us. What you say is handled by the AI app you use.
 
 ## Remove it
-In Claude, remove the plugin. Anywhere else, run `npx skills remove trivet -g`. Then delete the `Trivet` folder.
+In Claude, remove the plugin. Anywhere else, run `npx skills remove trivet -g`. Then delete the `Trivet` folder. If you set up a morning message, delete that scheduled task in your AI app too.
 
 If you're in danger or thinking about hurting yourself, contact your local emergency number or a crisis line. In Canada and the US, call or text 988.

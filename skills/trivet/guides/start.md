@@ -13,7 +13,7 @@ Read `SKILL.md` in the folder above first for the tool and the manner.
    - When I notice something, how should I tell you: gently or straight? Every day, once a week, or never?
 3. After the seventh, offer, don't assume, to read something that already says this: a plan, a profile, a notes page, or connected apps. Name what you'd read. Anything you take from it is a guess until they confirm it.
 4. Read the pages back in their words, not yours. No slogans. Direction has three lines at most, because a direction with six lines isn't one. Push once if they want more.
-5. After a yes, save each line with `learn`: `{"page":"direction","add":"portfolio: Three finished projects by June","why":"Start interview"}`. Pages are `direction`, `values`, `how-i-work`, `not-now`. Direction and Not now lines begin with a short name and a colon. That name is the thread that patterns are counted by. Set the pokes with `set`: `{"poke":"daily"}`, `weekly` or `off`.
+5. After a yes, save each line with `learn`: `{"page":"direction","add":"portfolio: Three finished projects by June","why":"start"}`. Pages are `direction`, `values`, `how-i-work`, `not-now`. Direction and Not now lines begin with a short name and a colon. That name is the thread that patterns are counted by. Set the pokes with `set`: `{"poke":"daily"}`, `weekly` or `off`.
 6. Don't save health, money, passwords, or other people's private details.
 7. Finish by going straight into it: "That's it. What's on your mind today?" and run `trivet`. They should have their first three before they leave.
 8. After their first three, tell them the only two things to remember: say "my head is full" when it is, and "my trivet" in the morning. Say where their pages are, then offer a morning message (see `morning`).

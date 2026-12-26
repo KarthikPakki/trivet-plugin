@@ -137,7 +137,7 @@ textarea{display:block;width:100%;height:44px;max-height:128px;resize:none;overf
   function head() {
     const left = ticks.filter(t => !t.checked).length, moved = D.three.filter((t, i) => t.direction && ticks[i].checked).map(t => t.name), old = D.on && D.on !== D.today;
     $("head").textContent = !n ? "Nothing picked yet" : !left ? "All done" : left === n ? ["", "One thing", "Two things", "Three things"][n] : left === 1 ? "One left" : "Two left";
-    $("sub").textContent = !n ? "Say “my head is full”, then everything on your mind." : moved.length ? `You moved ${moved.join(" and ")} forward${old ? "" : " today"}.` : !left ? "Nothing else needs you from this list." : D.draft ? "A suggestion. Nothing's picked until you say so." : old ? `From ${nice(D.on, long)}.` : D.skip ? `Nothing here moves your direction today. You said: ${D.skip}` : "The rest can wait.";
+    $("sub").textContent = !n ? "Say “my head is full”, then everything on your mind." : moved.length ? `You moved ${moved.join(" and ")} forward${old ? "" : " today"}.` : !left ? "Nothing else needs you from this list." : D.draft ? "A suggestion. Nothing's picked until you say so." : old ? `From ${nice(D.on, long)}.` : D.skip ? `Nothing here moves your direction today. ${D.skip}` : "The rest can wait.";
   }
   D.three.forEach((t, i) => {
     const li = make("li"), row = make("div", "", "row"), l = make("label"), box = make("span", "", "box"), input = make("input"), text = make("span"), b = make("span", "", "do"), more = make("button", "Change", "more"), fold = make("div", "", "fold"), in_ = make("div");
@@ -170,7 +170,7 @@ textarea{display:block;width:100%;height:44px;max-height:128px;resize:none;overf
   const cells = [cell("mind", "Also on your mind", others, "facts"), cell("work", "How you work", D.pages.how.map(line), "plain"), cell("keep", "What you won't trade", D.pages.values.map(line), "plain")];
   const extra = (h, rows, into) => { if (!rows.length) return; if (!into) { cell("more-" + h.replace(" ", "-"), h, rows, "plain"); return; } const ul = make("ul", "", "plain"); ul.append(...rows); into.append(make("h2", h), ul); };
   extra("Not now", D.pages.later.map(line), cells[2]);
-  extra("What changed", D.learned.slice(0, 3).map(e => { const li = make("li", !e.add ? `Removed “${e.was}”` : e.add); li.append(make("small", `${nice(e.on)}. ${e.why}`)); return li; }), cells[1]);
+  extra("What changed", D.learned.slice(0, 3).map(e => { const li = make("li", !e.add ? `Removed “${e.was}”` : e.add); li.append(make("small", `${nice(e.on)}${e.why ? ". " + e.why : ""}`)); return li; }), cells[1]);
 
   // ---- To Claude. This file can't write to Trivet's memory, so what you did becomes a message. ----
   function changes() {
