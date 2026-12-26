@@ -35,3 +35,7 @@ Your four pages, the names of things you mentioned, what you picked with its fir
 In Claude, remove the plugin. Anywhere else, run `npx skills remove trivet -g`. Then delete the `Trivet` folder. If you set up a morning message, delete that scheduled task in your AI app too.
 
 If you're in danger or thinking about hurting yourself, contact your local emergency number or a crisis line. In Canada and the US, call or text 988.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
