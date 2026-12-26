@@ -100,7 +100,7 @@ function tests(log) { const by = new Map(); for (const e of log) { if (e.type ==
 function score(log) {
   const done = tests(log).filter(t => t.choice), won = done.filter(t => t.choice === t.unload).length;
   if (done.length < MORNINGS) return `${done.length} of ${MORNINGS} mornings done. The score stays hidden until all ${MORNINGS} are in, so it can't sway the next pick.`;
-  return `Unload was picked ${won} of ${done.length} times; plain Claude ${done.filter(t => t.choice !== "neither" && t.choice !== t.unload).length}; neither ${done.filter(t => t.choice === "neither").length}. ` + (won / done.length >= NEED / MORNINGS ? "It passed." : `It needed ${NEED} in ${MORNINGS}. The idea isn't strong enough yet.`);
+  return `Unload was picked ${won} of ${done.length} times; the plain chat ${done.filter(t => t.choice !== "neither" && t.choice !== t.unload).length}; neither ${done.filter(t => t.choice === "neither").length}. ` + (won / done.length >= NEED / MORNINGS ? "It passed." : `It needed ${NEED} in ${MORNINGS}. The idea isn't strong enough yet.`);
 }
 
 // ---- Files ----

@@ -1,16 +1,21 @@
 # Unload
 
-Say everything on your mind to Claude. Unload picks three things, and at least one moves you towards where you want to go.
-
-## You need
-- The Claude desktop app on Mac or Windows, with a paid plan (Pro or higher)
-- [Node](https://nodejs.org), which is free. Unload uses it to keep its notes on your computer
+Say everything on your mind to your AI. Unload picks three things, and at least one moves you towards where you want to go.
 
 ## Add it
-1. In Claude, open **Customize**, then **Plugins**. Choose **Add**, then **Add marketplace**, then **Add from a repository**.
-2. Enter `KarthikPakki/unload-plugin`.
-3. Add **Unload** from the list. If it asks where, choose your computer.
-4. Start a new session in the **Code** tab and say **Start Unload**.
+You need [Node](https://nodejs.org) 22.20 or newer, which is free. Unload uses it to keep its notes on your computer.
+
+| Your app | Do this |
+|---|---|
+| Claude app | **Customize**, **Plugins**, **Add**, **Add marketplace**, **Add from a repository**, then enter `KarthikPakki/unload-plugin` and add Unload. Needs a paid plan |
+| Claude Code | `/plugin install unload --marketplace KarthikPakki/unload-plugin` |
+| Codex | `npx skills add KarthikPakki/unload-plugin --skill unload -g -a codex -y` |
+| Cursor | `npx skills add KarthikPakki/unload-plugin --skill unload -g -a cursor -y` |
+| Other | `npx skills add KarthikPakki/unload-plugin --skill unload -g` |
+
+Then start a new chat and say **Start Unload**. In the Claude app, use the **Code** tab.
+
+To update anything added with `npx`, run `npx skills update unload -g`.
 
 ## Your first five minutes
 Unload asks seven short questions, one at a time. It shows you each line before saving it. Then say everything on your mind, and it picks three.
@@ -24,9 +29,9 @@ Unload asks seven short questions, one at a time. It shows you each line before 
 | "What have you learned about me?" | See it, change it, undo it |
 
 ## What it keeps
-Your four pages, the names of things you mentioned, what you picked and what you finished. They stay in a folder called `Unload` in your user folder. Nothing is sent to us. What you say to Claude is handled by your own Claude account.
+Your four pages, the names of things you mentioned, what you picked and what you finished. They stay in a folder called `Unload` in your user folder. Nothing is sent to us. What you say is handled by the AI app you use.
 
 ## Remove it
-Remove the plugin in Claude, then delete the `Unload` folder.
+In Claude, remove the plugin. Anywhere else, run `npx skills remove unload -g`. Then delete the `Unload` folder.
 
 If you're in danger or thinking about hurting yourself, contact your local emergency number or a crisis line. In Canada and the US, call or text 988.
