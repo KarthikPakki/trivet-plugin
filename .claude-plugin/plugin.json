@@ -1,6 +1,6 @@
 {
   "name": "trivet",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "author": { "name": "Karthik Pakki" },
   "license": "MIT",
   "description": "A calm friend with a good memory. Say everything on your mind, and it picks the three things that move you where you said you're going. It remembers what you chose and what you did, and shows you the pattern."
